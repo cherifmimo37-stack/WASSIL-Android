@@ -31,19 +31,26 @@ jobs:
           test -d "$ANDROID_HOME"
           ls "$ANDROID_HOME"
 
+      - name: Extract WASSIL project
+        run: |
+          mkdir -p source
+          unzip -q WASSIL-GitHub-Actions-Build.zip -d source
+          test -f source/WASSIL-Android/settings.gradle.kts
+          test -f source/WASSIL-Android/app/build.gradle.kts
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
 
       - name: Build debug APK
-        working-directory: WASSIL-Android
+        working-directory: source/WASSIL-Android
         run: gradle --no-daemon :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: WASSIL-debug-apk
-          path: WASSIL-Android/app/build/outputs/apk/debug/*.apk
+          path: source/WASSIL-Android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
